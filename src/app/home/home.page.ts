@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router'; // 1. Importar o Router
 
 @Component({
   selector: 'app-home',
@@ -8,6 +9,12 @@ import { Component } from '@angular/core';
 })
 export class HomePage {
 
-  constructor() {}
+  // 2. Injetar o Router no construtor
+  constructor(private router: Router) {}
+
+  // 3. Criar a função que o HTML está chamando
+  navigateTo(page: string) {
+    this.router.navigate([page]);
+  }
 
 }

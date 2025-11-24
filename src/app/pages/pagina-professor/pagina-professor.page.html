@@ -1,0 +1,55 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="title">
+     TELA PROFESSOR
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content [fullscreen]="true" class="ion-padding page-content">
+ 
+  <div class="info-buttons">
+    <ion-button expand="block" class="btn-what-is" (click)="goTo('/sobre')">
+      <ion-icon name="help-circle-outline" slot="start"></ion-icon>
+      O que é
+    </ion-button>
+
+    <ion-button expand="block" class="btn-warning" (click)="goTo('/alerta')">
+      <ion-icon name="warning-outline" slot="start"></ion-icon>
+      Sinais de Alerta
+    </ion-button>
+
+    <ion-button expand="block" class="btn-symbols" (click)="goTo('/simbolos')">
+      <ion-icon name="grid-outline" slot="start"></ion-icon>
+      Símbolos
+    </ion-button>
+
+    <ion-button expand="block" class="btn-rights" (click)="goTo('/direitos')">
+      <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+      Direitos
+    </ion-button>
+  </div>
+
+
+  <div class="spacer"></div>
+
+
+  <div class="profile-buttons">
+    <ion-button expand="block" class="btn-profile" (click)="goTo('/ficha-pessoal/:id')">
+      <ion-icon name="person-outline" slot="start"></ion-icon>
+      Ficha Pessoal
+    </ion-button>
+
+
+    <ion-button expand="block" class="btn-profile" (click)="goTo('/monitoramento')">
+      <ion-icon name="analytics-outline" slot="start"></ion-icon>
+      Monitoramento
+    </ion-button>
+  </div>
+
+
+</ion-content>

@@ -1,0 +1,106 @@
+/* Fundo da página */
+.page-content {
+  --background: #f0f4f8; // Um tom de azul-cinza bem claro
+}
+
+
+/* Sombra no cabeçalho para separar do conteúdo */
+ion-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+
+/* Estilo geral dos botões */
+ion-button {
+  height: 52px; // Um pouco mais altos
+  --border-radius: 12px; // Bordas mais suaves
+  font-weight: 600;
+  font-size: 1rem;
+ 
+  // A sombra sutil que "levanta" o botão
+  --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+
+  // Remove o "CAIXA ALTA"
+  text-transform: none;
+
+
+  margin-bottom: 16px;
+  --padding-start: 16px;
+}
+
+
+/* Alinhamento e tamanho dos ícones */
+ion-button ion-icon {
+  font-size: 1.4rem;
+  margin-right: 10px; // Espaço entre ícone e texto
+}
+
+
+/* --- Botões Coloridos (com Gradientes) --- */
+/* Adaptado para as novas funcionalidades do médico */
+
+
+.btn-what-is {
+  --background: linear-gradient(135deg, #ffc0cb, #fba4b0); // Pink (Gerenciar Equipe)
+  --color: #5d0c1d;
+}
+
+
+.btn-warning {
+  --background: linear-gradient(135deg, #fff9c4, #fde97e); // Amarelo (Protocolo de Alerta)
+  --color: #614d00;
+}
+
+
+.btn-symbols {
+  --background: linear-gradient(135deg, #c8e6c9, #a5d6a7); // Verde (Símbolos de Comunicação)
+  --color: #1b5e20;
+}
+
+
+.btn-rights {
+  --background: linear-gradient(135deg, #b3e5fc, #81d4fa); // Azul (Legislação e Direitos)
+  --color: #01579b;
+}
+
+
+/* --- Botões de Perfil/Dados (Brancos) --- */
+.btn-profile {
+  --background: #ffffff; // Fundo branco
+  --color: var(--ion-color-primary); // Texto na cor primaria do app
+}
+
+
+/* Pinta o ícone do botão de perfil */
+.btn-profile ion-icon {
+  color: var(--ion-color-primary-shade); // Tom mais escuro da cor primária
+}
+
+
+/* --- Espaçador --- */
+.spacer {
+  height: 30px;
+}
+/* Centralizar os botões na tela */
+.info-buttons,
+.profile-buttons {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* centraliza verticalmente */
+  align-items: center;      /* centraliza horizontalmente */
+}
+
+
+/* Deixa os botões com largura mais bonita no centro */
+.info-buttons ion-button,
+.profile-buttons ion-button {
+  width: 80%;
+  max-width: 350px;
+}

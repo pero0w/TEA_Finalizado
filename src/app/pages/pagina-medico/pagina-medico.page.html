@@ -1,0 +1,66 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>
+      TEA AMO - MÉDICO
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content [fullscreen]="true" class="ion-padding page-content">
+ 
+  <!-- Seção de Gerenciamento e Informações -->
+  <div class="info-buttons">
+   
+    <!-- Rota para Sinais de Alerta (já definida no routing) -->
+    <ion-button expand="block" class="btn-warning" (click)="goTo('/alerta')">
+      <ion-icon name="warning-outline" slot="start"></ion-icon>
+      Sinais de Alerta
+    </ion-button>
+   
+    <!-- Botão de Símbolos (usando o ícone corrigido 'grid-outline') -->
+    <ion-button expand="block" class="btn-symbols" (click)="goTo('/simbolos')">
+      <ion-icon name="grid-outline" slot="start"></ion-icon>
+      Símbolos
+    </ion-button>
+   
+    <!-- Rota para Direitos (já definida no routing) -->
+    <ion-button expand="block" class="btn-rights" (click)="goTo('/direitos')">
+      <ion-icon name="document-text-outline" slot="start"></ion-icon>
+       Direitos
+    </ion-button>
+   
+    <!-- Novo: Gerenciamento de Equipe Multiprofissional -->
+    <ion-button expand="block" class="btn-what-is" (click)="goTo('/sobre')">
+      <ion-icon name="people-circle-outline" slot="start"></ion-icon>
+      sobre
+    </ion-button>
+
+
+  </div>
+
+
+  <div class="spacer"></div>
+
+
+  <!-- Seção de Pacientes e Dados -->
+  <div class="profile-buttons">
+   
+    <ion-button expand="block" class="btn-profile" (click)="goTo('/pacientes')">
+      <ion-icon name="person-add-outline" slot="start"></ion-icon>
+      Gerenciar Pacientes
+    </ion-button>
+   
+    <ion-button expand="block" class="btn-profile" (click)="goTo('/dados')">
+      <ion-icon name="analytics-outline" slot="start"></ion-icon>
+      Análise de Dados Clínicos
+    </ion-button>
+   
+    <ion-button expand="block" class="btn-profile" (click)="goTo('/historico')">
+      <ion-icon name="folder-open-outline" slot="start"></ion-icon>
+      Histórico de Monitoramento
+    </ion-button>
+  </div>
+  
+
+</ion-content>
