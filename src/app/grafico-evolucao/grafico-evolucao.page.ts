@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
+import { AlertController } from '@ionic/angular'; // Importante!
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -9,12 +10,10 @@ Chart.register(...registerables);
   selector: 'app-grafico-evolucao',
   templateUrl: './grafico-evolucao.page.html',
   styleUrls: ['./grafico-evolucao.page.scss'],
-  standalone: false,
+  standalone: false, // Mantendo compatível com seu projeto
 })
-
 export class GraficoEvolucaoPage implements OnInit, AfterViewInit {
 
-  // Usamos '!' para dizer ao TypeScript que estes elementos vão existir depois do HTML carregar
   @ViewChild('graficoDiarioCanvas') private graficoDiarioCanvas!: ElementRef;
   @ViewChild('graficoMensalCanvas') private graficoMensalCanvas!: ElementRef;
   
@@ -22,33 +21,47 @@ export class GraficoEvolucaoPage implements OnInit, AfterViewInit {
   graficoMensal: any;
   idAssistido: number = 0;
   
-  // Controle das abas e estado dos dados
+  // --- NOVAS VARIÁVEIS PARA OBSERVAÇÕES ---
+  ehProfissional: boolean = false;
+  idUsuarioLogado: number = 0;
+  novaObservacao: string = '';
+  historicoObservacoes: any[] = [];
+
+  // Controle das abas
   tipoGrafico: string = 'diario'; 
   temDadosDiario: boolean = false;
   temDadosMensal: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
-    private http: HttpClient
+    private http: HttpClient,
+    private alertCtrl: AlertController
   ) { }
 
   ngOnInit() {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.idAssistido = idParam ? +idParam : 0;
+
+    // VERIFICAÇÃO DE PERFIL (Médico vs Responsável)
+    const usuarioString = localStorage.getItem('usuarioLogado');
+    if (usuarioString) {
+        const usuario = JSON.parse(usuarioString);
+        this.idUsuarioLogado = usuario.id;
+        // Se o tipo for 'profissional', libera a escrita
+        this.ehProfissional = (usuario.tipo === 'profissional');
+    }
   }
 
   ngAfterViewInit() {
     if (this.idAssistido > 0) {
-      // Carrega o gráfico diário assim que a tela abre
+      // Carrega tudo
       this.carregarGraficoDiario();
+      this.carregarObservacoes(); // <-- Carrega o histórico aqui
     }
   }
 
-  // Função chamada quando o usuário clica nas abas (Diário / Mensal)
   segmentChanged(event: any) {
     this.tipoGrafico = event.detail.value;
-    
-    // Pequeno delay para garantir que a div do gráfico está visível antes de desenhar
     if (this.tipoGrafico === 'diario') {
         setTimeout(() => this.carregarGraficoDiario(), 100);
     } else {
@@ -56,97 +69,95 @@ export class GraficoEvolucaoPage implements OnInit, AfterViewInit {
     }
   }
 
-  // --- LÓGICA DO GRÁFICO DIÁRIO ---
+  // --- FUNÇÕES DE GRÁFICO (Mantidas iguais, resumidas aqui) ---
   carregarGraficoDiario() {
     this.http.get<any[]>(`http://localhost/backend/buscar_dados_grafico.php?id_assistido=${this.idAssistido}`)
       .subscribe(dados => {
-        
         if (!dados || dados.length === 0) {
-            this.temDadosDiario = false;
-            return;
+            this.temDadosDiario = false; return;
         }
-        
         this.temDadosDiario = true;
         const labels = dados.map(d => d.data_formatada);
-        const valores = dados.map(d => d.total_pontos);
-        
+        const valores = dados.map(d => d.total_pontos); // Ajuste se usar a lógica de casa/escola
         this.criarGraficoDiario(labels, valores);
-      }, error => console.error('Erro Diário:', error));
+      });
   }
 
   criarGraficoDiario(labels: string[], data: number[]) {
     if (this.graficoDiario) this.graficoDiario.destroy();
-
     this.graficoDiario = new Chart(this.graficoDiarioCanvas.nativeElement, {
       type: 'line', 
       data: {
         labels: labels,
         datasets: [{
-          label: 'Pontos Diários',
+          label: 'Evolução',
           data: data,
-          borderColor: '#3880ff', // Azul
+          borderColor: '#3880ff',
           backgroundColor: 'rgba(56, 128, 255, 0.2)',
           fill: true,
-          tension: 0.3 // Curvatura da linha
+          tension: 0.3
         }]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: { 
-              beginAtZero: true, 
-              suggestedMax: 10, // Escala fixa para ficar bom no mobile
-              ticks: { stepSize: 1 } // Apenas números inteiros
-          }
-        }
-      }
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
     });
   }
 
-  // --- LÓGICA DO GRÁFICO MENSAL ---
   carregarGraficoMensal() {
-    this.http.get<any[]>(`http://localhost/backend/buscar_dados_grafico_mensal.php?id_assistido=${this.idAssistido}`)
+     this.http.get<any[]>(`http://localhost/backend/buscar_dados_grafico_mensal.php?id_assistido=${this.idAssistido}`)
       .subscribe(dados => {
-        
         if (!dados || dados.length === 0) {
-            this.temDadosMensal = false;
-            return;
+            this.temDadosMensal = false; return;
         }
-        
         this.temDadosMensal = true;
         const labels = dados.map(d => d.mes_ano);
         const valores = dados.map(d => d.media_pontos);
-        
         this.criarGraficoMensal(labels, valores);
-      }, error => console.error('Erro Mensal:', error));
+      });
   }
 
   criarGraficoMensal(labels: string[], data: number[]) {
     if (this.graficoMensal) this.graficoMensal.destroy();
-
     this.graficoMensal = new Chart(this.graficoMensalCanvas.nativeElement, {
-      type: 'bar', // Barras são melhores para médias mensais
+      type: 'bar',
       data: {
         labels: labels,
-        datasets: [{
-          label: 'Média Mensal',
-          data: data,
-          backgroundColor: '#2dd36f', // Verde
-          borderRadius: 5
-        }]
+        datasets: [{ label: 'Média Mensal', data: data, backgroundColor: '#2dd36f', borderRadius: 5 }]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: { 
-              beginAtZero: true, 
-              suggestedMax: 10, 
-              title: { display: true, text: 'Média de Pontos' }
-          }
-        }
-      }
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 10 } } }
     });
+  }
+
+
+  // --- LÓGICA DAS OBSERVAÇÕES CLÍNICAS ---
+
+  carregarObservacoes() {
+    // Busca o histórico completo para este assistido
+    this.http.get<any[]>(`http://localhost/backend/buscar_analises.php?id_assistido=${this.idAssistido}`)
+      .subscribe(data => {
+          this.historicoObservacoes = data;
+      });
+  }
+
+  salvarObservacao() {
+    if (!this.novaObservacao.trim()) return;
+
+    const payload = {
+        id_profissional: this.idUsuarioLogado,
+        id_assistido: this.idAssistido,
+        observacao: this.novaObservacao
+    };
+
+    this.http.post('http://localhost/backend/salvar_analise_profissional.php', payload)
+      .subscribe(async (res: any) => {
+          if (res.success) {
+              this.novaObservacao = ''; // Limpa o campo
+              this.carregarObservacoes(); // Atualiza a lista na hora
+              const alert = await this.alertCtrl.create({ header: 'Sucesso', message: 'Análise registrada no prontuário.', buttons: ['OK'] });
+              await alert.present();
+          } else {
+              const alert = await this.alertCtrl.create({ header: 'Erro', message: res.message || 'Falha ao salvar.', buttons: ['OK'] });
+              await alert.present();
+          }
+      });
   }
 }

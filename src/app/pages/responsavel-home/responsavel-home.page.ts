@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-// Importar NavController
 import { NavController } from '@ionic/angular';
 
 @Component({
@@ -17,7 +16,7 @@ export class ResponsavelHomePage implements OnInit {
 
   constructor(
     private http: HttpClient,
-    private navCtrl: NavController // Injetar NavController
+    private navCtrl: NavController
   ) { }
 
   ngOnInit() {
@@ -33,12 +32,17 @@ export class ResponsavelHomePage implements OnInit {
     this.carregarAssistidos();
   }
 
+  goTo(page: string) {
+    this.navCtrl.navigateForward(page);
+  }
+
   carregarAssistidos() {
     if (!this.usuarioLogado) return;
 
     this.isLoading = true;
     
     const id_responsavel = this.usuarioLogado.id;
+    // É pra usar o IP da máquina em vez de localhost se for testar no celular
     this.http.get<any[]>(`http://localhost/backend/buscar_meus_assistidos.php?id_responsavel=${id_responsavel}`)
       .subscribe(
         (data) => {
@@ -50,12 +54,5 @@ export class ResponsavelHomePage implements OnInit {
           this.isLoading = false;
         }
       );
-  }
-  
-  // Função logout adicionada caso precises no HTML
-  logout() {
-    localStorage.removeItem('usuarioLogado');
-    localStorage.removeItem('isLoggedIn');
-    this.navCtrl.navigateRoot('/login');
   }
 }

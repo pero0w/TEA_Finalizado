@@ -16,6 +16,30 @@
     <p>Clique no botão '+' para começar.</p>
   </div>
 
+    <div class="info-buttons">
+    <ion-button expand="block" class="btn-what-is" (click)="goTo('/sobre')">
+      <ion-icon name="help-circle-outline" slot="start"></ion-icon>
+      O que é
+    </ion-button>
+
+    <ion-button expand="block" class="btn-warning" (click)="goTo('/alerta')">
+      <ion-icon name="warning-outline" slot="start"></ion-icon>
+      Sinais de Alerta
+    </ion-button>
+
+    <ion-button expand="block" class="btn-symbols" (click)="goTo('/simbolos')">
+      <ion-icon name="grid-outline" slot="start"></ion-icon>
+      Símbolos
+    </ion-button>
+
+    <ion-button expand="block" class="btn-rights" (click)="goTo('/direitos')">
+      <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+      Direitos
+    </ion-button>
+  </div>
+
+  <div class="spacer"></div>
+  
   <div *ngIf="assistidos.length > 0 && !isLoading" class="aviso">
     <h4>Ficha e questionário dos Assistidos abaixo:</h4>
   </div>

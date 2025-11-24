@@ -13,7 +13,7 @@ import { forkJoin } from 'rxjs';
 
 
 export class FichaPessoalPage implements OnInit {
-
+  public usuarioLogado: any;
   assistidoId: number = 0;
   assistido: any = null;
   ficha: any[] = [];
@@ -21,6 +21,7 @@ export class FichaPessoalPage implements OnInit {
   isLoading = true;
   modoEdicao = false;
   backupFicha: any[] = [];
+  public res: any;
 
   constructor(
     private route: ActivatedRoute,
@@ -31,10 +32,19 @@ export class FichaPessoalPage implements OnInit {
   ) { }
 
   ngOnInit() {
-    const idParam = this.route.snapshot.paramMap.get('id');
+    const idUrl = this.route.snapshot.paramMap.get('id');
+
+    this.assistidoId = Number(idUrl);
+    const usuarioString = localStorage.getItem('usuarioLogado');
     
-    // Verifica se idParam existe antes de converter
-    this.assistidoId = idParam ? +idParam : 0;
+    if (usuarioString) {
+      this.usuarioLogado = JSON.parse(usuarioString);
+      
+      // 👇 Mantenha esse log para descobrir como está escrito o tipo no banco
+      console.log('--- USUÁRIO LOGADO ---');
+      console.log('TIPO:', this.usuarioLogado.tipo); 
+      console.log('----------------------');
+    }
 
     if (this.assistidoId > 0) {
         this.carregarDados();

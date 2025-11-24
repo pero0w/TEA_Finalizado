@@ -1,12 +1,12 @@
 <ion-header [translucent]="true">
   <ion-toolbar class="toolbar">
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="responsavel-home"></ion-back-button>
+      <ion-back-button></ion-back-button>
     </ion-buttons>
     <ion-title class="title">
       FICHA PESSOAL
     </ion-title>
-     <ion-buttons slot="end">
+    <ion-buttons slot="end" *ngIf="usuarioLogado?.tipo === 'responsavel'">
       <ion-button *ngIf="!modoEdicao" (click)="ativarModoEdicao()">Editar</ion-button>
       <ion-button *ngIf="modoEdicao" (click)="salvarAlteracoes()">Salvar</ion-button>
     </ion-buttons>
@@ -30,7 +30,7 @@
     </ion-avatar>
       <ion-label>
         <h2>{{ assistido.nome_completo }}</h2>
-        <p>Parentesco: {{ assistido.grau_parentesco }}</p>
+        <p *ngIf="res?.usuario?.tipo === 'responsavel'">Parentesco: {{ assistido.grau_parentesco }}</p>
       </ion-label>
     </ion-item>
   </ion-card>
@@ -69,12 +69,12 @@
 
   <!-- Seção dos Botões de Ação-->
   <div *ngIf="!isLoading && !modoEdicao" class="ion-padding">
-    <ion-button class="button3" (click)="irParaQuestionarioDiario()" expand="block">
+    <ion-button *ngIf="usuarioLogado?.tipo === 'responsavel'" class="button3" (click)="irParaQuestionarioDiario()" expand="block">
       <ion-icon name="create-outline" slot="start"></ion-icon>
       Monitoramento Diário
     </ion-button>
     
-    <ion-button (click)="irParaGraficoProcedimento()" expand="block" fill="outline">
+    <ion-button *ngIf="usuarioLogado?.tipo === 'responsavel'" (click)="irParaGraficoProcedimento()" expand="block" fill="outline">
       <ion-icon name="analytics-outline" slot="start"></ion-icon>
       Gráfico de Procedimento
     </ion-button>

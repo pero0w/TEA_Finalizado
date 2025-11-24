@@ -15,6 +15,6 @@ import { ResponsavelHomePage } from './responsavel-home.page';
     RouterModule,
     ResponsavelHomePageRoutingModule
   ],
-  declarations: [ResponsavelHomePage] // A página fica AQUI, em declarations
+  declarations: [ResponsavelHomePage]
 })
 export class ResponsavelHomePageModule {}

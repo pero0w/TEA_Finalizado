@@ -12,6 +12,7 @@
 
 <ion-content [fullscreen]="true" class="ion-padding page-content">
  
+  <!-- Seção de Informações Gerais (Inalterada) -->
   <div class="info-buttons">
     <ion-button expand="block" class="btn-what-is" (click)="goTo('/sobre')">
       <ion-icon name="help-circle-outline" slot="start"></ion-icon>
@@ -34,22 +35,40 @@
     </ion-button>
   </div>
 
-
   <div class="spacer"></div>
 
+  <!-- Seção Dinâmica: Meus Alunos -->
+  <h2 class="ion-text-center ion-margin-bottom">Meus Alunos</h2>
 
-  <div class="profile-buttons">
-    <ion-button expand="block" class="btn-profile" (click)="goTo('/ficha-pessoal/:id')">
-      <ion-icon name="person-outline" slot="start"></ion-icon>
-      Ficha Pessoal
-    </ion-button>
+  <!-- Botão para Vincular Novo Aluno -->
+  <ion-button expand="block" (click)="adicionarAluno()" class="ion-margin-bottom">
+    <ion-icon name="person-add-outline" slot="start"></ion-icon>
+    Vincular Novo Aluno
+  </ion-button>
 
+  <!-- Lista de Alunos Vinculados -->
+  <ion-list *ngIf="alunos.length > 0">
+    <ion-item *ngFor="let aluno of alunos">
+      <ion-label>
+        <h2>{{ aluno.nome_completo }}</h2>
+      </ion-label>
+      
+      <ion-buttons slot="end">
+        <!-- Botão de Questionário Escolar -->
+        <ion-button (click)="responderQuestionarioEscola(aluno.id)">
+          <ion-icon name="create-outline"></ion-icon>
+        </ion-button>
+        <!-- Botão para Ver Ficha -->
+        <ion-button (click)="verFicha(aluno.id)">
+          <ion-icon name="document-text-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-item>
+  </ion-list>
 
-    <ion-button expand="block" class="btn-profile" (click)="goTo('/monitoramento')">
-      <ion-icon name="analytics-outline" slot="start"></ion-icon>
-      Monitoramento
-    </ion-button>
+  <!-- Mensagem se a lista estiver vazia -->
+  <div *ngIf="alunos.length === 0" class="ion-text-center ion-padding">
+    <p>Nenhum aluno vinculado ainda.</p>
   </div>
-
 
 </ion-content>
