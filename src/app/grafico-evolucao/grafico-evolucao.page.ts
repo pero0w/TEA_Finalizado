@@ -42,7 +42,6 @@ export class GraficoEvolucaoPage implements OnInit, AfterViewInit {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.idAssistido = idParam ? +idParam : 0;
 
-    // VERIFICAÇÃO DE PERFIL (Médico vs Responsável)
     const usuarioString = localStorage.getItem('usuarioLogado');
     if (usuarioString) {
         const usuario = JSON.parse(usuarioString);
@@ -69,7 +68,6 @@ export class GraficoEvolucaoPage implements OnInit, AfterViewInit {
     }
   }
 
-  // --- FUNÇÕES DE GRÁFICO (Mantidas iguais, resumidas aqui) ---
   carregarGraficoDiario() {
     this.http.get<any[]>(`http://localhost/backend/buscar_dados_grafico.php?id_assistido=${this.idAssistido}`)
       .subscribe(dados => {
@@ -78,7 +76,7 @@ export class GraficoEvolucaoPage implements OnInit, AfterViewInit {
         }
         this.temDadosDiario = true;
         const labels = dados.map(d => d.data_formatada);
-        const valores = dados.map(d => d.total_pontos); // Ajuste se usar a lógica de casa/escola
+        const valores = dados.map(d => d.total_pontos);
         this.criarGraficoDiario(labels, valores);
       });
   }
@@ -127,8 +125,6 @@ export class GraficoEvolucaoPage implements OnInit, AfterViewInit {
     });
   }
 
-
-  // --- LÓGICA DAS OBSERVAÇÕES CLÍNICAS ---
 
   carregarObservacoes() {
     // Busca o histórico completo para este assistido

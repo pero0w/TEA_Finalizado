@@ -1,6 +1,5 @@
 <?php
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+// Permite acesso de qualquer origem (CORS)
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 
@@ -8,7 +7,7 @@ $conn = new mysqli("localhost", "root", "", "app_cadastro");
 
 if ($conn->connect_error) {
     http_response_code(500);
-    echo json_encode(["message" => "Erro de ligação à base de dados."]);
+    echo json_encode(["message" => "Erro de conexão."]);
     exit();
 }
 
@@ -20,7 +19,8 @@ if ($id <= 0) {
     exit();
 }
 
-$sql = "SELECT nome_completo, grau_parentesco FROM assistidos WHERE id = ?";
+$sql = "SELECT nome_completo, grau_parentesco, codigo_acesso FROM assistidos WHERE id = ?";
+
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $id);
 $stmt->execute();

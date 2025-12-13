@@ -10,18 +10,23 @@ import { forkJoin } from 'rxjs';
   styleUrls: ['./ficha-pessoal.page.scss'],
   standalone: false
 })
-
-
 export class FichaPessoalPage implements OnInit {
-  public usuarioLogado: any;
+
   assistidoId: number = 0;
   assistido: any = null;
   ficha: any[] = [];
+  usuarioLogado: any = null;
   
   isLoading = true;
   modoEdicao = false;
   backupFicha: any[] = [];
-  public res: any;
+  
+  // Variáveis para Lógica de Profissional
+  ehProfissional: boolean = false;
+  idProfissionalLogado: number = 0;
+  novaObservacao: string = '';
+  historicoAnalises: any[] = [];
+  mostrarFormAnalise: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -32,39 +37,38 @@ export class FichaPessoalPage implements OnInit {
   ) { }
 
   ngOnInit() {
-    const idUrl = this.route.snapshot.paramMap.get('id');
+    const idParam = this.route.snapshot.paramMap.get('id');
+    this.assistidoId = idParam ? +idParam : 0;
 
-    this.assistidoId = Number(idUrl);
     const usuarioString = localStorage.getItem('usuarioLogado');
-    
     if (usuarioString) {
-      this.usuarioLogado = JSON.parse(usuarioString);
-      
-      // 👇 Mantenha esse log para descobrir como está escrito o tipo no banco
-      console.log('--- USUÁRIO LOGADO ---');
-      console.log('TIPO:', this.usuarioLogado.tipo); 
-      console.log('----------------------');
+        this.usuarioLogado = JSON.parse(usuarioString);
+        this.ehProfissional = (this.usuarioLogado.tipo === 'profissional');
+        if (this.ehProfissional) {
+            this.idProfissionalLogado = this.usuarioLogado.id;
+        }
     }
 
     if (this.assistidoId > 0) {
-        this.carregarDados();
+        // Carrega dados iniciais via ionViewDidEnter
     } else {
-        // Se não tiver ID válido, volta para a home
         this.navCtrl.navigateBack('/responsavel-home');
     }
   }
 
   ionViewDidEnter() {
-    // Recarrega se o ID for válido e os dados ainda não estiverem lá
-    if (this.assistidoId > 0 && !this.assistido) {
-        this.carregarDados();
+    if (this.assistidoId > 0) {
+       this.carregarDados();
+       this.carregarHistoricoAnalises();
     }
   }
-  
+
   carregarDados() {
     this.isLoading = true;
 
+    // Busca
     const assistidoRequest = this.http.get(`http://localhost/backend/buscar_assistido.php?id=${this.assistidoId}`);
+    // Busca Perguntas Sim/Não
     const fichaRequest = this.http.get<any[]>(`http://localhost/backend/buscar_ficha_pessoal.php?id_assistido=${this.assistidoId}`);
 
     forkJoin([assistidoRequest, fichaRequest]).subscribe(
@@ -88,6 +92,8 @@ export class FichaPessoalPage implements OnInit {
     );
   }
 
+  // Funções de Edição (Só para Responsável)
+
   ativarModoEdicao() {
     this.backupFicha = JSON.parse(JSON.stringify(this.ficha));
     this.modoEdicao = true;
@@ -101,47 +107,63 @@ export class FichaPessoalPage implements OnInit {
   async salvarAlteracoes() {
     const respostasParaSalvar = this.ficha.map(item => {
       let valorFinal = item.valor_resposta;
-      
       if (item.tipo_resposta === 'SimNao') {
         valorFinal = item.valor_resposta_bool ? 'Sim' : 'Nao';
       }
-
-      return {
-        id: item.id,
-        valor_resposta: valorFinal
-      };
+      return { id: item.id, valor_resposta: valorFinal };
     });
 
-    const payload = {
-      id_assistido: this.assistidoId,
-      respostas: respostasParaSalvar
-    };
+    const payload = { id_assistido: this.assistidoId, respostas: respostasParaSalvar };
 
     this.http.post('http://localhost/backend/salvar_ficha_pessoal.php', payload)
       .subscribe(
-        async (response: any) => {
-          if (response.success) {
-            await this.mostrarAlerta('Sucesso!', 'Ficha salva.');
-            this.modoEdicao = false;
-            this.backupFicha = [];
-          } else {
-            this.mostrarAlerta('Erro', response.message || 'Não foi possível salvar.');
-          }
-        },
-        (error) => {
-          this.mostrarAlerta('Erro de Conexão', 'Não foi possível conectar ao servidor.');
+        async (res: any) => {
+            if(res.success) {
+                await this.mostrarAlerta('Sucesso', 'Ficha salva.');
+                this.modoEdicao = false;
+            } else {
+                this.mostrarAlerta('Erro', 'Erro ao salvar.');
+            }
         }
       );
   }
 
+  //Funções de Análise (Só para Profissional)
+
+  carregarHistoricoAnalises() {
+      this.http.get<any[]>(`http://localhost/backend/buscar_analises.php?id_assistido=${this.assistidoId}`)
+        .subscribe(data => {
+            this.historicoAnalises = data;
+        });
+  }
+
+  salvarAnalise() {
+      if (!this.novaObservacao.trim()) return;
+
+      const payload = {
+          id_profissional: this.idProfissionalLogado,
+          id_assistido: this.assistidoId,
+          observacao: this.novaObservacao
+      };
+
+      this.http.post('http://localhost/backend/salvar_analise_profissional.php', payload)
+        .subscribe((res: any) => {
+            if (res.success) {
+                this.mostrarAlerta('Sucesso', 'Observação registrada!');
+                this.novaObservacao = '';
+                this.mostrarFormAnalise = false;
+                this.carregarHistoricoAnalises();
+            } else {
+                this.mostrarAlerta('Erro', 'Falha ao salvar observação.');
+            }
+        });
+  }
+
+  // --- Utilitários ---
+
   getInitials(name: string): string {
-    if (!name) return '';
-    const names = name.split(' ');
-    let initials = names[0].substring(0, 1).toUpperCase();
-    if (names.length > 1) {
-      initials += names[names.length - 1].substring(0, 1).toUpperCase();
-    }
-    return initials;
+      if (!name) return '';
+      return name.charAt(0).toUpperCase();
   }
 
   irParaQuestionarioDiario() {
@@ -149,15 +171,11 @@ export class FichaPessoalPage implements OnInit {
   }
 
   irParaGraficoProcedimento() {
-  this.router.navigate(['/grafico-evolucao', this.assistidoId]);
+    this.router.navigate(['/grafico-evolucao', this.assistidoId]);
   }
 
   async mostrarAlerta(header: string, message: string) {
-    const alert = await this.alertCtrl.create({
-      header,
-      message,
-      buttons: ['OK']
-    });
+    const alert = await this.alertCtrl.create({ header, message, buttons: ['OK'] });
     await alert.present();
   }
 }
